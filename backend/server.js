@@ -8,7 +8,88 @@ app.use(json());
 
 // In-memory "database" for the hackathon
 let skills = [
-  { id: 1, name: "Harsh", skill: "React Specialist", lat: 30.6942, lng: 76.8606, type: "offer" }
+  // --- CODING CATEGORY ---
+  { 
+    id: 1, 
+    name: "Harsh Kumar", 
+    skill: "React & Tailwind", 
+    category: "Coding", 
+    lat: 30.6942, 
+    lng: 76.8606, 
+    type: "offer", 
+    isOnline: true,
+    bio: "SDET Trainee specializing in modern frontend architectures."
+  },
+  { 
+    id: 2, 
+    name: "Anjali Sharma", 
+    skill: "Python for Data Science", 
+    category: "Coding", 
+    lat: 30.7042, 
+    lng: 76.7179, // Near Chandigarh
+    type: "offer", 
+    isOnline: false,
+    bio: "Learn Machine Learning and Data Analysis from scratch."
+  },
+  { 
+    id: 3, 
+    name: "Rahul Gupta", 
+    skill: "Java Backend", 
+    category: "Coding", 
+    lat: 30.6842, 
+    lng: 76.8506, 
+    type: "offer", 
+    isOnline: true,
+    bio: "Expert in Spring Boot and Microservices architecture."
+  },
+
+  // --- ACADEMIC CATEGORY ---
+  { 
+    id: 4, 
+    name: "Dr. Sunita Devi", 
+    skill: "Organic Photochemistry", 
+    category: "Academic", 
+    lat: 30.6900, 
+    lng: 76.8600, 
+    type: "offer", 
+    isOnline: false,
+    bio: "Master the Jablonski diagram and molecular transitions."
+  },
+  { 
+    id: 5, 
+    name: "Vikas Singh", 
+    skill: "Advanced Mathematics", 
+    category: "Academic", 
+    lat: 30.7333, 
+    lng: 76.7794, 
+    type: "offer", 
+    isOnline: true,
+    bio: "JEE/NEET preparation and Calculus specialist."
+  },
+
+  // --- HOBBIES CATEGORY ---
+  { 
+    id: 6, 
+    name: "Ishaan", 
+    skill: "Acoustic Guitar", 
+    category: "Hobbies", 
+    lat: 30.7100, 
+    lng: 76.8400, 
+    type: "offer", 
+    isOnline: true,
+    bio: "Learn fingerstyle guitar and music theory online."
+  },
+  { 
+    id: 7, 
+    name: "Mehak", 
+    skill: "Yoga & Wellness", 
+    category: "Hobbies", 
+    lat: 30.6700, 
+    lng: 76.8300, 
+    type: "offer", 
+    isOnline: false,
+    bio: "Holistic yoga sessions for physical and mental health."
+  }
 ];
 
 app.get('/api/skills', (req, res) => {
