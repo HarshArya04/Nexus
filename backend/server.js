@@ -18,7 +18,8 @@ let skills = [
     lng: 76.8606, 
     type: "offer", 
     isOnline: true,
-    bio: "SDET Trainee specializing in modern frontend architectures."
+    bio: "SDET Trainee specializing in modern frontend architectures.",
+    contact: "+91 98765 43210"
   },
   { 
     id: 2, 
@@ -29,7 +30,8 @@ let skills = [
     lng: 76.7179, // Near Chandigarh
     type: "offer", 
     isOnline: false,
-    bio: "Learn Machine Learning and Data Analysis from scratch."
+    bio: "Learn Machine Learning and Data Analysis from scratch.",
+    contact: "+91 99876 54321"
   },
   { 
     id: 3, 
@@ -40,7 +42,8 @@ let skills = [
     lng: 76.8506, 
     type: "offer", 
     isOnline: true,
-    bio: "Expert in Spring Boot and Microservices architecture."
+    bio: "Expert in Spring Boot and Microservices architecture.",
+    contact: "+91 97654 32109"
   },
 
   // --- ACADEMIC CATEGORY ---
@@ -53,7 +56,8 @@ let skills = [
     lng: 76.8600, 
     type: "offer", 
     isOnline: false,
-    bio: "Master the Jablonski diagram and molecular transitions."
+    bio: "Master the Jablonski diagram and molecular transitions.",
+    contact: "+91 96543 21098"
   },
   { 
     id: 5, 
@@ -64,7 +68,8 @@ let skills = [
     lng: 76.7794, 
     type: "offer", 
     isOnline: true,
-    bio: "JEE/NEET preparation and Calculus specialist."
+    bio: "JEE/NEET preparation and Calculus specialist.",
+    contact: "+91 95432 10987"
   },
 
   // --- HOBBIES CATEGORY ---
@@ -77,7 +82,8 @@ let skills = [
     lng: 76.8400, 
     type: "offer", 
     isOnline: true,
-    bio: "Learn fingerstyle guitar and music theory online."
+    bio: "Learn fingerstyle guitar and music theory online.",
+    contact: "+91 94321 09876"
   },
   { 
     id: 7, 
@@ -88,7 +94,8 @@ let skills = [
     lng: 76.8300, 
     type: "offer", 
     isOnline: false,
-    bio: "Holistic yoga sessions for physical and mental health."
+    bio: "Holistic yoga sessions for physical and mental health.",
+    contact: "+91 93210 98765"
   }
 ];
 

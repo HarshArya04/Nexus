@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import MapView from './components/MapView';
 import SkillForm from './components/SkillForm';
-import { Search, Sparkles, BookOpen, Code, Heart, ArrowLeft, MapPin, X } from 'lucide-react';
+import { Search, Sparkles, BookOpen, Code, Heart, ArrowLeft, MapPin, X, Phone, Mail } from 'lucide-react';
 
 export default function App() {
   // --- States ---
@@ -15,6 +15,11 @@ export default function App() {
   const [selectedCoords, setSelectedCoords] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
   const [showMap, setShowMap] = useState(false);
+  const [selectedContact, setSelectedContact] = useState(null);
+  const [showTeachForm, setShowTeachForm] = useState(false);
+  const [teachFormData, setTeachFormData] = useState({ name: '', skill: '', category: '', isOnline: true, contact: '' });
+  const [teachFormStep, setTeachFormStep] = useState('details'); // 'details' or 'location'
+  const [teachFormCoords, setTeachFormCoords] = useState(null);
   // --- Categories Configuration ---
   const categories = [
     { id: 'Coding', icon: <Code />, color: 'bg-blue-600' },
@@ -38,6 +43,39 @@ export default function App() {
       setSkills(res.data);
     } catch (err) {
       console.error("Error fetching skills:", err);
+    }
+  };
+
+  const submitTeachForm = async (coords = null) => {
+    try {
+      const newEntry = {
+        name: teachFormData.name,
+        skill: teachFormData.skill,
+        category: teachFormData.category,
+        type: 'offer',
+        isOnline: teachFormData.isOnline,
+        contact: teachFormData.contact,
+        bio: `Expert in ${teachFormData.skill}. Available for teaching and mentorship.`,
+        lat: coords ? coords.lat : userLocation?.lat || 30.7333,
+        lng: coords ? coords.lng : userLocation?.lng || 76.7794
+      };
+      
+      await axios.post('http://localhost:5000/api/skills', newEntry);
+      
+      // Reset form and close
+      setShowTeachForm(false);
+      setTeachFormData({ name: '', skill: '', category: '', isOnline: true, contact: '' });
+      setTeachFormStep('details');
+      setTeachFormCoords(null);
+      
+      // Refresh skills
+      fetchSkills();
+      
+      // Show success message
+      alert('✓ Your skill has been shared successfully!');
+    } catch (err) {
+      console.error("Error submitting teach form:", err);
+      alert('Error submitting your skill. Please try again.');
     }
   };
 
@@ -108,7 +146,7 @@ export default function App() {
 
               {/* Teach Card */}
               <button
-                onClick={() => handleStepChange(1, 'teach')}
+                onClick={() => setShowTeachForm(true)}
                 className="flex-1 group relative p-12 bg-slate-900/50 backdrop-blur-xl border border-slate-800 rounded-[56px] shadow-2xl hover:border-indigo-500/50 hover:-translate-y-4 transition-all duration-700 ease-in-out overflow-hidden text-left"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
@@ -253,7 +291,7 @@ export default function App() {
                     <h3 className="text-2xl font-bold text-white mb-1 tracking-tight">{person.skill}</h3>
                     <p className="text-slate-400 text-sm mb-4 font-bold">{person.name}</p>
                     <p className="text-slate-500 text-xs leading-relaxed mb-6 line-clamp-2">{person.bio || 'Available for professional skill-swapping and mentorship.'}</p>
-                    <button className="w-full py-3 bg-white/5 group-hover:bg-blue-600 rounded-2xl text-white text-[10px] font-black uppercase tracking-widest transition-all">
+                    <button onClick={() => setSelectedContact(person)} className="w-full py-3 bg-white/5 group-hover:bg-blue-600 rounded-2xl text-white text-[10px] font-black uppercase tracking-widest transition-all">
                       Connect Now
                     </button>
                   </div>
@@ -296,6 +334,291 @@ export default function App() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TEACH FORM MODAL */}
+      {showTeachForm && teachFormStep === 'details' && (
+        <div className="fixed inset-0 z-[5000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+          <div className="relative w-full max-w-md bg-slate-900/95 backdrop-blur-xl border border-slate-700 rounded-[40px] p-8 shadow-2xl animate-in scale-in-95 duration-300 max-h-[90vh] overflow-y-auto">
+            
+            {/* Close Button */}
+            <button
+              onClick={() => {
+                setShowTeachForm(false);
+                setTeachFormData({ name: '', skill: '', category: '', isOnline: true, contact: '' });
+                setTeachFormStep('details');
+                setTeachFormCoords(null);
+              }}
+              className="absolute top-6 right-6 p-2 hover:bg-red-500/20 rounded-full transition-colors text-slate-400 hover:text-red-500"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            {/* Header */}
+            <h2 className="text-3xl font-black text-white mb-2 tracking-tight">Share Your Skills</h2>
+            <p className="text-slate-400 text-sm font-medium mb-8">Tell us about your expertise</p>
+
+            {/* Form */}
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              if (teachFormData.isOnline) {
+                // If online, submit directly
+                submitTeachForm();
+              } else {
+                // If offline, go to location selection
+                setTeachFormStep('location');
+              }
+            }} className="space-y-6">
+
+              {/* Name Field */}
+              <div>
+                <label className="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-widest">Your Name</label>
+                <input
+                  type="text"
+                  required
+                  value={teachFormData.name}
+                  onChange={(e) => setTeachFormData({ ...teachFormData, name: e.target.value })}
+                  placeholder="John Doe"
+                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-2xl text-white placeholder-slate-500 focus:border-blue-500 outline-none transition-colors"
+                />
+              </div>
+
+              {/* Skill Field */}
+              <div>
+                <label className="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-widest">What Can You Teach?</label>
+                <input
+                  type="text"
+                  required
+                  value={teachFormData.skill}
+                  onChange={(e) => setTeachFormData({ ...teachFormData, skill: e.target.value })}
+                  placeholder="e.g., React, Piano, Mathematics"
+                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-2xl text-white placeholder-slate-500 focus:border-blue-500 outline-none transition-colors"
+                />
+              </div>
+
+              {/* Category Selection */}
+              <div>
+                <label className="block text-sm font-bold text-slate-300 mb-3 uppercase tracking-widest">Category</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {['Coding', 'Academic', 'Hobbies'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setTeachFormData({ ...teachFormData, category: cat })}
+                      className={`py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all border ${
+                        teachFormData.category === cat
+                          ? 'bg-blue-600 border-blue-500 text-white'
+                          : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:border-slate-600'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Contact Number Field */}
+              <div>
+                <label className="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-widest">Contact Number</label>
+                <input
+                  type="tel"
+                  required
+                  value={teachFormData.contact}
+                  onChange={(e) => setTeachFormData({ ...teachFormData, contact: e.target.value })}
+                  placeholder="+91 98765 43210"
+                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-2xl text-white placeholder-slate-500 focus:border-blue-500 outline-none transition-colors"
+                />
+              </div>
+
+              {/* Mode Selection */}
+              <div>
+                <label className="block text-sm font-bold text-slate-300 mb-3 uppercase tracking-widest">Teaching Mode</label>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setTeachFormData({ ...teachFormData, isOnline: true })}
+                    className={`w-full py-3 px-4 rounded-2xl text-sm font-bold uppercase tracking-widest transition-all border flex items-center gap-3 ${
+                      teachFormData.isOnline
+                        ? 'bg-blue-600/20 border-blue-500 text-blue-400'
+                        : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:border-slate-600'
+                    }`}
+                  >
+                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${teachFormData.isOnline ? 'border-blue-400' : 'border-slate-500'}`}>
+                      {teachFormData.isOnline && <div className="w-2 h-2 rounded-full bg-blue-400" />}
+                    </div>
+                    Virtual / Online Sessions
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTeachFormData({ ...teachFormData, isOnline: false })}
+                    className={`w-full py-3 px-4 rounded-2xl text-sm font-bold uppercase tracking-widest transition-all border flex items-center gap-3 ${
+                      !teachFormData.isOnline
+                        ? 'bg-emerald-600/20 border-emerald-500 text-emerald-400'
+                        : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:border-slate-600'
+                    }`}
+                  >
+                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${!teachFormData.isOnline ? 'border-emerald-400' : 'border-slate-500'}`}>
+                      {!teachFormData.isOnline && <div className="w-2 h-2 rounded-full bg-emerald-400" />}
+                    </div>
+                    In-Person / Offline
+                  </button>
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                className="w-full py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest text-xs rounded-2xl transition-all shadow-lg"
+              >
+                {teachFormData.isOnline ? 'Submit & Share' : 'Continue to Location'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TEACH FORM - LOCATION SELECTION */}
+      {showTeachForm && teachFormStep === 'location' && (
+        <div className="fixed inset-0 z-[5000] flex flex-col bg-[#020617]">
+          
+          {/* Header */}
+          <header className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-[2000] bg-black/40 backdrop-blur-md">
+            <h2 className="text-xl font-black text-white tracking-tighter">Select Your Location</h2>
+            <button
+              onClick={() => {
+                setShowTeachForm(false);
+                setTeachFormData({ name: '', skill: '', category: '', isOnline: true, contact: '' });
+                setTeachFormStep('details');
+                setTeachFormCoords(null);
+              }}
+              className="p-2 hover:bg-red-500/20 rounded-full transition-colors text-slate-400 hover:text-red-500"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </header>
+
+          {/* Map Container */}
+          <div className="flex-1 w-full pt-20 p-6">
+            <div className="w-full h-full rounded-[40px] overflow-hidden shadow-2xl border border-slate-800 relative">
+              <MapView
+                skills={skills}
+                filteredSkills={[]}
+                userLocation={userLocation}
+                onMapClick={(latlng) => setTeachFormCoords(latlng)}
+              />
+            </div>
+          </div>
+
+          {/* Footer with Submit Button */}
+          <div className="absolute bottom-8 left-8 right-8 z-[1001]">
+            <button
+              onClick={() => {
+                if (teachFormCoords) {
+                  submitTeachForm(teachFormCoords);
+                } else {
+                  alert('Please select a location on the map');
+                }
+              }}
+              disabled={!teachFormCoords}
+              className={`w-full py-4 px-6 rounded-2xl font-black uppercase tracking-widest text-sm transition-all shadow-lg ${
+                teachFormCoords
+                  ? 'bg-green-600 hover:bg-green-700 text-white'
+                  : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+              }`}
+            >
+              {teachFormCoords ? '✓ Confirm Location & Submit' : 'Click on Map to Select Location'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* CONTACT DETAILS MODAL */}
+      {selectedContact && (
+        <div className="fixed inset-0 z-[5000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+          <div className="relative w-full max-w-md bg-slate-900/95 backdrop-blur-xl border border-slate-700 rounded-[40px] p-8 shadow-2xl animate-in scale-in-95 duration-300">
+            
+            {/* Close Button */}
+            <button
+              onClick={() => setSelectedContact(null)}
+              className="absolute top-6 right-6 p-2 hover:bg-red-500/20 rounded-full transition-colors text-slate-400 hover:text-red-500"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            {/* Header */}
+            <div className="mb-8">
+              <h2 className="text-3xl font-black text-white mb-2 tracking-tight">{selectedContact.name}</h2>
+              <p className="text-blue-400 text-sm font-bold uppercase tracking-widest">{selectedContact.skill}</p>
+            </div>
+
+            {/* Details Section */}
+            <div className="space-y-6 mb-8">
+              
+              {/* Skill Category */}
+              <div className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50">
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                  <Code className="w-5 h-5 text-blue-400" />
+                </div>
+                <div>
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Category</p>
+                  <p className="text-white font-bold">{selectedContact.category}</p>
+                </div>
+              </div>
+
+              {/* Bio */}
+              <div className="flex items-start gap-4 p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50">
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center mt-1">
+                  <Sparkles className="w-5 h-5 text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">About</p>
+                  <p className="text-slate-300 text-sm leading-relaxed">{selectedContact.bio}</p>
+                </div>
+              </div>
+
+              {/* Contact Number */}
+              <div className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50">
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+                  <Phone className="w-5 h-5 text-green-400" />
+                </div>
+                <div>
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Contact</p>
+                  <p className="text-white font-bold text-lg">{selectedContact.contact}</p>
+                </div>
+              </div>
+
+              {/* Availability */}
+              <div className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50">
+                <div className="flex-shrink-0">
+                  <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${selectedContact.isOnline ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border-amber-500/30'}`}>
+                    {selectedContact.isOnline ? '● Virtual' : '● In-Person'}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Mode</p>
+                  <p className="text-white font-bold">{selectedContact.isOnline ? 'Online Sessions' : 'Offline/Local'}</p>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-4">
+              <a
+                href={`tel:${selectedContact.contact}`}
+                className="flex-1 py-3 px-6 bg-green-600 hover:bg-green-700 text-white font-black uppercase tracking-widest text-xs rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg"
+              >
+                <Phone className="w-4 h-4" /> Call Now
+              </a>
+              <button
+                onClick={() => setSelectedContact(null)}
+                className="flex-1 py-3 px-6 bg-slate-800 hover:bg-slate-700 text-white font-black uppercase tracking-widest text-xs rounded-2xl transition-all border border-slate-700"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
